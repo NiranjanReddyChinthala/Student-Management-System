@@ -24,7 +24,7 @@ const db = mysql.createConnection({
 });
 db.connect((err)=>{
     if(err){
-        console.log("Error connecting to the database");
+        console.log("Error connecting to the database",err);
         return
     }
     console.log("connected with database");
@@ -102,7 +102,7 @@ app.post("/upload", upload.single("image"), (req, res) => {
     const sql = `INSERT INTO students (Name,RollNo,Course,Department,Year,Email,PhoneNo,Password,image) VALUES (?,?,?,?,?,?,?,?,?)`;
     db.query(sql, [Name,RollNo,Course,Department,Year,Email,PhoneNo,Password,imagePath], (err, result) => {
         if (err) {
-            console.log(err);
+            console.log("student details",err);
             return res.status(500).json({
                 message: "Database error"
             });
@@ -177,6 +177,7 @@ app.post("/Message",(req,res)=>{
     });
 });
 app.put("/Update", upload.single("image"), (req, res) => {
+    console.log(req.body)
     const Name = req.body.Name;
     const RollNo = req.body.RollNo;
     const Course = req.body.Course;
@@ -191,10 +192,10 @@ app.put("/Update", upload.single("image"), (req, res) => {
         });
     }
     const imagePath = "uploads/" + req.file.filename;
-    const sql = `update students set Name="${Name}", RollNo="${RollNo}", Course="${Course}", Department="${Department}", Year="${Year}", Email="${Email}", PhoneNo="${PhoneNo}", Password="${Password}", image="${imagePath}" where id=${req.body.value};`;
+    const sql = `update students set Name='${Name}', RollNo='${RollNo}', Course='${Course}', Department='${Department}', Year='${Year}', Email='${Email}', PhoneNo='${PhoneNo}', Password='${Password}', image='${imagePath}' where id=${req.body.value};`;
     db.query(sql,(err, result) => {
         if (err) {
-            console.log(err);
+            console.log("student details update",err);
             return res.status(500).json({
                 message: "Database error"
             });
@@ -218,7 +219,7 @@ app.put("/PUTFaculty", upload.single("image"), (req, res) => {
         });
     }
     const imagePath = "uploads/" + req.file.filename;
-    const sql = `update faculty set Name="${Name}", Department="${Department}", Email="${Email}", PhoneNo="${PhoneNo}", Password="${Password}", image="${imagePath}" where id=${req.body.value};`;
+    const sql = `update faculty set Name='${Name}', Department='${Department}', Email='${Email}', PhoneNo='${PhoneNo}', Password='${Password}', image='${imagePath}' where id=${req.body.value};`;
     db.query(sql,(err, result) => {
         if (err) {
             console.log(err);
@@ -244,7 +245,7 @@ app.put("/EditBook", upload.single("image"), (req, res) => {
         });
     }
     const imagePath = "uploads/" + req.file.filename;
-    const sql = `update library set Name="${Name}", Code="${Code}", TotalBooks="${TotalBooks}", PhoneNo="${PhoneNo}", image="${imagePath}" where id=${req.body.value};`;
+    const sql = `update library set Name='${Name}', Code='${Code}', TotalBooks='${TotalBooks}', PhoneNo='${PhoneNo}', image='${imagePath}' where id=${req.body.value};`;
     db.query(sql,(err, result) => {
         if (err) {
             console.log(err);
