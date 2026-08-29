@@ -10,6 +10,12 @@ require("dotenv").config();
 app.use(cors());
 app.use(express.json());
 
+<<<<<<< HEAD
+=======
+cb(null,"uploads/");
+app.use("uploads", express.static("uploads"));
+
+>>>>>>> 4c2108cdee6e6f6cbc0d9cf13efc0d8800f3c834
 const db = mysql.createConnection({
     host: process.env.DB_HOST,
     port:process.env.DB_PORT,
