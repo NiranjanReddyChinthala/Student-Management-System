@@ -10,8 +10,6 @@ require("dotenv").config();
 app.use(cors());
 app.use(express.json());
 
-app.use("/uploads", express.static("uploads"));
-
 const db = mysql.createConnection({
     host: process.env.DB_HOST,
     port:process.env.DB_PORT,
@@ -39,10 +37,6 @@ const storage = multer.diskStorage({
     }
 });
 
-const upload = multer({
-    storage: storage
-});
-
 app.get('/students',(req,res)=>{
     console.log("Default Route");
     db.query('select * from students',(err,result)=>{
@@ -50,8 +44,9 @@ app.get('/students',(req,res)=>{
             console.log("Error occured",err);
             return
         }
-        console.log('Data:',result);
-        res.send(result);
+        const students = result.map(student => ({...student,image: student.image ? student.image.toString("base64"): null }));
+        res.json(students);
+
     })
 });
 app.get('/faculty',(req,res)=>{
@@ -60,8 +55,8 @@ app.get('/faculty',(req,res)=>{
             console.log("Error occured",err);
             return
         }
-        console.log(result);
-        res.send(result);
+        const faculty = result.map(facultys => ({...facultys,image: facultys.image ? facultys.image.toString("base64"): null }));
+        res.json(faculty);
     });
 });
 app.get('/libraryBooks',(req,res)=>{
@@ -70,8 +65,8 @@ app.get('/libraryBooks',(req,res)=>{
             console.log("Error occured",err);
             return
         }
-        console.log(result);
-        res.send(result);
+        const libraryBooks = result.map(libraryBook => ({...libraryBook,image: libraryBook.image ? libraryBook.image.toString("base64"): null }));
+        res.json(libraryBooks);
     });
 });
 app.get('/Mess',(req,res)=>{
@@ -84,6 +79,11 @@ app.get('/Mess',(req,res)=>{
         res.send(result);
     });
 });
+
+const upload = multer({
+    storage: multer.memoryStorage()
+});
+
 app.post("/upload", upload.single("image"), (req, res) => {
     const Name = req.body.Name;
     const RollNo = req.body.RollNo;
@@ -98,7 +98,7 @@ app.post("/upload", upload.single("image"), (req, res) => {
             message: "Image select cheyyandi"
         });
     }
-    const imagePath = "uploads/" + req.file.filename;
+    const imagePath = req.file.buffer;
     const sql = `INSERT INTO students (Name,RollNo,Course,Department,Year,Email,PhoneNo,Password,image) VALUES (?,?,?,?,?,?,?,?,?)`;
     db.query(sql, [Name,RollNo,Course,Department,Year,Email,PhoneNo,Password,imagePath], (err, result) => {
         if (err) {
@@ -125,7 +125,7 @@ app.post("/Faculty", upload.single("image"), (req, res) => {
             message: "Image select cheyyandi"
         });
     }
-    const imagePath = "uploads/" + req.file.filename;
+    const imagePath =req.file.buffer;
     const sql = `INSERT INTO faculty (Name,Department,Email,PhoneNo,Password,image) VALUES (?,?,?,?,?,?)`;
     db.query(sql, [Name,Department,Email,PhoneNo,Password,imagePath], (err, result) => {
         if (err) {
@@ -151,7 +151,7 @@ app.post("/Library", upload.single("image"), (req, res) => {
             message: "Image select cheyyandi"
         });
     }
-    const imagePath = "uploads/" + req.file.filename;
+    const imagePath =req.file.buffer;
     const sql = `INSERT INTO library (Name,Code,TotalBooks,PhoneNo,image) VALUES (?,?,?,?,?)`;
     db.query(sql, [Name,Code,TotalBooks,PhoneNo,imagePath], (err, result) => {
         if (err) {
@@ -191,9 +191,9 @@ app.put("/Update", upload.single("image"), (req, res) => {
             message: "Image select cheyyandi"
         });
     }
-    const imagePath = "uploads/" + req.file.filename;
-    const sql = `update students set Name='${Name}', RollNo='${RollNo}', Course='${Course}', Department='${Department}', Year='${Year}', Email='${Email}', PhoneNo='${PhoneNo}', Password='${Password}', image='${imagePath}' where id=${req.body.value};`;
-    db.query(sql,(err, result) => {
+    const imagePath = req.file.buffer;
+    const sql = `update students set Name=?, RollNo=?, Course=?, Department=?, Year=?, Email=?, PhoneNo=?, Password=?, image=? where id=${req.body.value};`;
+    db.query(sql,[Name,RollNo,Course,Department,Year,Email,PhoneNo,Password,imagePath],(err, result) => {
         if (err) {
             console.log("student details update",err);
             return res.status(500).json({
@@ -218,9 +218,9 @@ app.put("/PUTFaculty", upload.single("image"), (req, res) => {
             message: "Image select cheyyandi"
         });
     }
-    const imagePath = "uploads/" + req.file.filename;
-    const sql = `update faculty set Name='${Name}', Department='${Department}', Email='${Email}', PhoneNo='${PhoneNo}', Password='${Password}', image='${imagePath}' where id=${req.body.value};`;
-    db.query(sql,(err, result) => {
+    const imagePath = req.file.buffer;
+    const sql = `update faculty set Name=?, Department=?, Email=?, PhoneNo=?, Password=?, image=? where id=${req.body.value};`;
+    db.query(sql,[Name,Department,Email,PhoneNo,Password,imagePath],(err, result) => {
         if (err) {
             console.log(err);
             return res.status(500).json({
@@ -244,9 +244,9 @@ app.put("/EditBook", upload.single("image"), (req, res) => {
             message: "Image select cheyyandi"
         });
     }
-    const imagePath = "uploads/" + req.file.filename;
-    const sql = `update library set Name='${Name}', Code='${Code}', TotalBooks='${TotalBooks}', PhoneNo='${PhoneNo}', image='${imagePath}' where id=${req.body.value};`;
-    db.query(sql,(err, result) => {
+    const imagePath = req.file.buffer;
+    const sql = `update library set Name=?, Code=?, TotalBooks=?, PhoneNo=?, image=? where id=${req.body.value};`;
+    db.query(sql,[Name,Code,TotalBooks,PhoneNo,imagePath],(err, result) => {
         if (err) {
             console.log(err);
             return res.status(500).json({
